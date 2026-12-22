@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MiniSpace AI</title>
+<meta name="claude:search" content="MiniSpace AI là công cụ thiết kế căn hộ nhỏ ba ngôn ngữ (Việt, Trung phồn thể, Anh): nhập kích thước phòng và ngân sách, nhận gợi ý phong cách, kéo thả nội thất trên bản vẽ 2D, xem mô hình 3D xoay được và biểu đồ ngân sách. Tông màu kem trắng và xanh lá, có hình minh họa phòng ngủ. Tương tự các app room planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef7f1;--panel:#ffffff;--ink:#16372a;--mute:#58705f;--line:#d3e6da;--acc:#2e8b57;--onacc:#fff;--soft:#e0f1e6;--bad:#c0453a;--ok:#2e8b57;--grid:#dfece4;--hdr:#1f6b45}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a14;--panel:#17241c;--ink:#e9efe3;--mute:#9db0a2;--line:#2c3f33;--acc:#7dc297;--onacc:#0f2318;--soft:#1f3327;--bad:#ff8a7d;--ok:#6fd0a0;--grid:#223329;--hdr:#1c3a2b}}
+:root[data-theme="dark"]{--bg:#101a14;--panel:#17241c;--ink:#e9efe3;--mute:#9db0a2;--line:#2c3f33;--acc:#7dc297;--onacc:#0f2318;--soft:#1f3327;--bad:#ff8a7d;--ok:#6fd0a0;--grid:#223329;--hdr:#1c3a2b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header{background:linear-gradient(135deg,var(--hdr),#2e8b57);color:#fff;padding:18px 16px;box-shadow:0 2px 10px rgba(31,107,69,.25)}
+.hw{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:24px}h1 small{display:block;font-size:13px;font-weight:400;opacity:.8}
+#lang{width:auto;background:#fff;color:#16372a;border:0}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1100px;margin:12px auto 8px;padding:0 16px}
+nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button[aria-selected=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:8px 16px 40px}
+section{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(31,107,69,.08)}
+section.on{display:block}
+h2{margin-top:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute)}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button.p{background:var(--acc);color:var(--onacc);border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font:inherit}
+button.g{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:6px 11px;border-radius:8px;cursor:pointer;font:inherit}
+button.g[aria-pressed=true]{background:var(--soft);border-color:var(--acc)}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center;background:linear-gradient(135deg,var(--soft),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.illu{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.stat{border-left:4px solid var(--acc);padding:2px 10px;background:var(--bg);border-radius:0 8px 8px 0}.stat b{display:block;font-size:20px}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel);transition:transform .15s,box-shadow .15s}.item:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(31,107,69,.15)}
+a.tag{color:var(--ink);text-decoration:none;margin:2px;display:inline-block}.ic{width:100%;height:88px;background:var(--soft);border-radius:8px;margin-bottom:6px}
+.lay{display:grid;grid-template-columns:1fr 250px;gap:12px}
+@media(max-width:760px){.lay{grid-template-columns:1fr}}
+svg#plan,canvas#cv3{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+svg#plan{max-height:70vh}
+.warn{color:var(--bad)}.good{color:var(--ok)}
+ul{padding-left:18px;margin:6px 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{position:relative;height:260px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+.wide{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="hw"><h1>MiniSpace AI <small data-i="sub"></small></h1><select id="lang" aria-label="Language"><option value="vi">Tiếng Việt</option><option value="zh">繁體中文</option><option value="en">English</option></select></div></header>
+<nav id="tabs" role="tablist"></nav>
+<main>
+<section id="dash">
+  <div class="hero">
+    <div><h2 id="hello" style="margin-bottom:6px"></h2><p data-i="heroP"></p><button class="p" onclick="go('room')" data-i="create"></button></div>
+    <div id="illu"></div>
+  </div>
+  <div class="stats"><div class="stat"><b id="dCount">0</b><span data-i="n_proj"></span></div><div class="stat"><b id="dItems">0</b><span data-i="n_items"></span></div><div class="stat"><b id="dState"></b><span data-i="n_state"></span></div></div>
+  <div class="two">
+    <div><h3 data-i="recent"></h3><div id="recent"></div><h3 data-i="trends"></h3><div id="trendBox"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="g" onclick="sampleData()" data-i="sample"></button><button class="g" onclick="clearAll()" data-i="clearAll"></button></div></div>
+    <div><h3 data-i="profile"></h3>
+      <div class="row" style="grid-template-columns:1fr 1fr">
+        <div><label data-i="pname"></label><input id="pName2"></div><div><label data-i="pcity"></label><input id="pCity"></div>
+        <div><label data-i="pbud"></label><input id="pBud" type="number" step="1000"></div><div><label data-i="pstyle"></label><select id="pSty"></select></div></div>
+      <button class="p" onclick="saveProfile()" data-i="psave"></button> <span id="pMsg" class="good"></span></div>
+  </div>
+</section>
+
+<section id="room">
+  <h2 data-i="room_title"></h2>
+  <div class="row">
+    <div><label data-i="len"></label><input id="iL" type="number" value="5" min="2" max="10" step="0.1"></div>
+    <div><label data-i="wid"></label><input id="iW" type="number" value="4" min="2" max="10" step="0.1"></div>
+    <div><label data-i="area"></label><input id="iA" readonly></div>
+    <div><label data-i="budget"></label><input id="iB" type="number" value="30000" step="1000"></div>
+  </div>
+  <div class="row">
+    <div><label data-i="door"></label><select id="doorSel"></select></div>
+    <div><label data-i="style"></label><select id="stySel"></select></div>
+    <div><label data-i="ceil"></label><input id="iH" type="number" value="260" min="200" max="400"></div>
+    <div><label data-i="dwid"></label><input id="iDW" type="number" value="90" min="60" max="150"></div>
+    <div><label data-i="winw"></label><select id="winSel"></select></div>
+    <div><label data-i="winwd"></label><input id="iWW" type="number" value="120" min="40" max="400"></div>
+    <div><label data-i="outw"></label><select id="outSel"></select></div>
+  </div>
+  <label data-i="needs"></label>
+  <div id="needsBox" style="display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 14px"></div>
+  <button class="p" onclick="analyze()" data-i="analyze"></button>
+</section>
+
+<section id="ai">
+  <h2 data-i="tab_ai"></h2>
+  <div id="aiOut"></div>
+  <p style="color:var(--mute);font-size:13px" data-i="aiNote"></p>
+</section>
+
+<section id="furn">
+  <h2 data-i="tab_furn"></h2>
+  <div class="row">
+    <div><label data-i="f_type"></label><select id="fType"></select></div>
+    <div><label data-i="f_max"></label><input id="fMax" type="number" value="20000" step="500"></div>
+    <div><label data-i="f_w"></label><input id="fW" type="number" value="300"></div>
+    <div><label data-i="f_kw"></label><input id="fQ"></div>
+  </div>
+  <div class="cat" id="cat"></div>
+</section>
+
+<section id="lay">
+  <h2 data-i="tab_lay"></h2>
+  <div style="display:flex;gap:6px;margin-bottom:10px"><button class="g" id="v2" onclick="setView('2d')">2D</button><button class="g" id="v3" onclick="setView('3d')">3D</button></div>
+  <div class="lay">
+    <div>
+      <div id="w2"><svg id="plan"></svg></div>
+      <div id="w3" style="display:none"><canvas id="cv3"></canvas><div style="color:var(--mute);font-size:13px" id="h3"></div></div>
+    </div>
+    <div>
+      <b data-i="sel"></b> <span id="selName"></span>
+      <div style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap"><button class="g" onclick="rot()" data-i="rot"></button><button class="g" onclick="del()" data-i="del"></button><button class="g" onclick="autoFit()" data-i="auto"></button></div>
+      <b data-i="chk"></b>
+      <ul id="checks"></ul>
+      <p style="color:var(--mute);font-size:13px" data-i="hint"></p>
+    </div>
+  </div>
+</section>
+
+<section id="bud">
+  <h2 data-i="tab_bud"></h2>
+  <p style="color:var(--mute);font-size:13px" data-i="demoNote"></p><div style="display:flex;gap:8px;margin-bottom:8px"><button class="g" onclick="loadDemo(true)" data-i="demoBtn"></button><button class="g" onclick="S.items=[];go('bud')" data-i="clrBtn"></button></div>
+  <div class="stats" id="bStats"></div>
+  <div class="charts"><div class="box"><canvas id="pie"></canvas></div><div class="box"><canvas id="bar"></canvas></div></div>
+  <h3 data-i="advH"></h3><ul id="bAdv"></ul>
+  <h3 data-i="simH"></h3>
+  <label><span data-i="simL"></span>: <b id="simV"></b></label>
+  <input id="sim" type="range" min="10000" max="80000" step="1000">
+  <div id="simOut" style="margin-top:8px"></div>
+  <div class="wide"><table id="bTable"></table></div>
+</section>
+
+<section id="proj">
+  <h2 data-i="tab_proj"></h2>
+  <div style="display:flex;gap:8px;margin-bottom:10px"><input id="pName" data-p="pn_ph"><button class="p" onclick="save()" data-i="p_save"></button></div>
+  <p id="saveMsg" class="good"></p><div id="pList"></div>
+  <p style="color:var(--mute);font-size:13px" data-i="p_pdf"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const LI={vi:0,zh:1,en:2};
+let lang="vi";
+try{lang=localStorage.getItem("ms_lang")||((navigator.language||"").startsWith("zh")?"zh":(navigator.language||"").startsWith("vi")?"vi":"en")}catch(e){}
+const T={
+sub:["Thiết kế và tối ưu không gian căn hộ nhỏ","小宅空間設計與最佳化","Small apartment design and space optimization"],
+tab_dash:["Tổng quan","總覽","Dashboard"],tab_room:["Thông tin phòng","房間資訊","Room"],tab_ai:["Thiết kế AI","AI 設計","AI Design"],tab_furn:["Nội thất","家具","Furniture"],tab_lay:["Bố trí 2D/3D","空間配置 2D/3D","Layout 2D/3D"],tab_bud:["Phân tích ngân sách","預算分析","Budget analysis"],tab_proj:["Dự án của tôi","我的專案","My projects"],
+hello:["Xin chào, {0}","你好，{0}","Hello, {0}"],guest:["bạn","訪客","guest"],
+heroP:["Thiết kế phòng 15–30 m² cho 1 người: nhập thông tin phòng, nhận gợi ý, bố trí nội thất và kiểm soát ngân sách.","為 1 人設計 15–30 m² 的小空間：輸入房間資訊、取得建議、配置家具並控制預算。","Design a 15–30 m² room for one person: enter room details, get suggestions, arrange furniture and control your budget."],
+create:["Tạo thiết kế mới","建立新設計","Create new design"],n_proj:["Dự án đã lưu","已儲存專案","Saved projects"],n_items:["Món nội thất hiện tại","目前家具數","Items in room"],n_state:["Trạng thái","狀態","Status"],draft:["Nháp","草稿","Draft"],saved:["Đã lưu","已儲存","Saved"],
+recent:["Thiết kế gần đây","最近設計","Recent designs"],noProj:["Chưa có dự án. Hãy thiết kế rồi bấm Lưu dự án, hoặc tải dữ liệu mẫu.","尚無專案。完成設計後按「儲存專案」，或載入範例資料。","No projects yet. Design a room and press Save project, or load sample data."],
+profile:["Hồ sơ người dùng","使用者資料","User profile"],pname:["Tên","姓名","Name"],pcity:["Thành phố","城市","City"],pbud:["Ngân sách mặc định (NT$)","預設預算 (NT$)","Default budget (NT$)"],pstyle:["Phong cách ưa thích","偏好風格","Preferred style"],psave:["Lưu hồ sơ","儲存資料","Save profile"],pdone:["Đã lưu hồ sơ","資料已儲存","Profile saved"],
+trends:["Xu hướng của bạn","你的偏好趨勢","Your trends"],trendTxt:["Phong cách hay chọn: {0}. Nội thất dùng nhiều nhất: {1}. Tổng chi các dự án: {2}.","最常選風格：{0}。最常用家具：{1}。專案總花費：{2}。","Most chosen style: {0}. Most used furniture: {1}. Total spent across projects: {2}."],trendNone:["Chưa đủ dữ liệu để phân tích xu hướng.","資料不足，無法分析趨勢。","Not enough data to show trends yet."],
+sample:["Tải dữ liệu mẫu","載入範例資料","Load sample data"],clearAll:["Xóa toàn bộ dữ liệu","清除所有資料","Clear all data"],confirmClr:["Xóa hồ sơ và mọi dự án đã lưu?","要清除個人資料與所有專案嗎？","Delete your profile and all saved projects?"],
+room_title:["Thông tin phòng","房間資訊","Room information"],len:["Chiều dài (m)","長度 (m)","Length (m)"],wid:["Chiều rộng (m)","寬度 (m)","Width (m)"],area:["Diện tích (m²)","面積 (m²)","Area (m²)"],budget:["Ngân sách (NT$)","預算 (NT$)","Budget (NT$)"],door:["Cửa ra vào","門的位置","Door position"],style:["Phong cách yêu thích","喜愛風格","Favorite style"],needs:["Nhu cầu sử dụng","使用需求","Needs"],analyze:["Phân tích bằng AI","AI 分析","Analyze with AI"],
+d_bl:["Dưới – trái","下方・左","Bottom-left"],d_br:["Dưới – phải","下方・右","Bottom-right"],d_tl:["Trên – trái","上方・左","Top-left"],d_tr:["Trên – phải","上方・右","Top-right"],
+n_sleep:["Ngủ","睡眠","Sleep"],n_study:["Học tập","學習","Study"],n_work:["Làm việc","工作","Work"],n_store:["Lưu trữ","收納","Storage"],n_dine:["Ăn uống","用餐","Dining"],
+s_min:["Tối giản","極簡","Minimalist"],s_sca:["Bắc Âu","北歐","Scandinavian"],s_jap:["Nhật Bản","日式","Japanese"],s_mod:["Hiện đại","現代","Modern"],s_kor:["Hàn Quốc","韓式","Korean"],
+ty_bed:["Giường","床","Bed"],ty_desk:["Bàn học","書桌","Desk"],ty_chair:["Ghế","椅子","Chair"],ty_ward:["Tủ quần áo","衣櫃","Wardrobe"],ty_shelf:["Kệ sách","書架","Bookshelf"],ty_table:["Bàn ăn","餐桌","Dining table"],ty_lamp:["Đèn","燈","Lamp"],ty_sofa:["Sofa","沙發","Sofa"],ty_tv:["Kệ TV","電視櫃","TV stand"],ty_coffee:["Bàn trà","茶几","Coffee table"],ty_night:["Tủ đầu giường","床頭櫃","Nightstand"],ty_dresser:["Tủ ngăn kéo","斗櫃","Dresser"],ty_mirror:["Gương","鏡子","Mirror"],ty_rug:["Thảm","地毯","Rug"],ty_plant:["Cây xanh","盆栽","Plant"],ty_fridge:["Tủ lạnh","冰箱","Fridge"],ty_kitchen:["Tủ bếp","廚房櫃","Kitchen unit"],ty_washer:["Máy giặt","洗衣機","Washer"],ty_shoe:["Kệ giày","鞋櫃","Shoe rack"],ty_bin:["Thùng rác","垃圾桶","Trash bin"],ty_ac:["Điều hòa","冷氣","Air conditioner"],ty_fan:["Quạt","電風扇","Fan"],ty_curtain:["Rèm cửa","窗簾","Curtain"],n_cook:["Nấu ăn","烹飪","Cooking"],n_relax:["Thư giãn","休閒","Relax"],photoH:["Ảnh thực tế tham khảo (mở tab mới)","實景參考照片（另開分頁）","Real photo references (opens a new tab)"],roomPh:["Cả căn phòng","整個房間","Whole room"],
+m_min:["gỗ sáng, sơn mờ, kim loại mảnh","淺色木材、霧面漆、細金屬","light wood, matte paint, slim metal"],m_sca:["gỗ sồi, len, vải lanh","橡木、羊毛、亞麻","oak, wool, linen"],m_jap:["gỗ tự nhiên, tre, giấy washi","原木、竹、和紙","natural wood, bamboo, washi paper"],m_mod:["gỗ óc chó, kim loại đen, kính","胡桃木、黑色金屬、玻璃","walnut, black metal, glass"],m_kor:["gỗ nhạt, vải bông, tông pastel","淺木、棉布、粉彩色調","pale wood, cotton, pastel tones"],
+ai_empty:["Hãy nhập thông tin phòng rồi bấm Phân tích.","請先輸入房間資訊再按分析。","Enter room details, then press Analyze."],
+ai_a:["Phòng {0}×{1} m = {2} m², ngân sách {3} (khoảng {4}/m²). {5}","房間 {0}×{1} m = {2} m²，預算 {3}（約 {4}/m²）。{5}","Room {0}×{1} m = {2} m², budget {3} (about {4}/m²). {5}"],
+tip1:["Phòng nhỏ: ưu tiên đồ gấp gọn, kệ treo tường và giường 90–100 cm.","空間較小：優先選擇折疊家具、壁掛架與 90–100 cm 的床。","Small room: favor foldable pieces, wall shelves and a 90–100 cm bed."],tip2:["Diện tích vừa: có thể chia khu ngủ và khu làm việc rõ ràng.","空間適中：可清楚劃分睡眠區與工作區。","Mid-size room: you can separate a sleeping and a working zone."],tip3:["Diện tích thoải mái: có thể dùng giường rộng hơn và thêm bàn ăn.","空間寬裕：可選較大的床並加入餐桌。","Roomy: a wider bed and a dining table both fit."],
+ai_sty:["Phong cách: {0}. Lý do: {1}.","風格：{0}。原因：{1}。","Style: {0}. Reason: {1}."],why_min:["ít chi tiết giúp phòng nhỏ trông rộng hơn","細節少，讓小空間看起來更寬敞","fewer details make a small room feel larger"],why_o:["hợp với nhu cầu {0}","符合你的需求：{0}","fits your needs: {0}"],
+ai_pal:["Bảng màu","配色","Palette"],ai_mat:["Vật liệu","材質","Materials"],ai_must:["Nội thất nên có","建議家具","Suggested furniture"],ai_pick:["Chọn nội thất theo gợi ý","依建議選擇家具","Pick furniture from suggestion"],ai_see:["Xem nội thất","瀏覽家具","Browse furniture"],aiNote:["Kiểm tra kích thước, chồng lấn và chi phí là thuật toán riêng. Phần gợi ý phong cách hiện là rule-based (quy tắc có sẵn); bản chính thức sẽ gọi AI API.","尺寸、重疊與成本檢查為自訂演算法；風格建議目前採用規則式 (rule-based)，正式版才會呼叫 AI API。","Size, overlap and cost checks are custom algorithms. Style suggestions are currently rule-based; the full version would call an AI API."],ai_badge:["Chế độ demo: gợi ý theo quy tắc có sẵn (rule-based), chưa tích hợp AI API","Demo 模式：以內建規則 (rule-based) 產生建議，尚未串接 AI API","Demo mode: rule-based recommendations, no AI API integrated yet"],ceil:["Chiều cao trần (cm)","天花板高度 (cm)","Ceiling height (cm)"],dwid:["Bề rộng cửa (cm)","門寬 (cm)","Door width (cm)"],winw:["Vị trí cửa sổ","窗戶位置","Window wall"],winwd:["Bề rộng cửa sổ (cm)","窗寬 (cm)","Window width (cm)"],outw:["Vị trí ổ cắm","插座位置","Outlet wall"],wall_n:["Không có","無","None"],wall_t:["Tường trên","上方牆面","Top wall"],wall_b:["Tường dưới","下方牆面","Bottom wall"],wall_l:["Tường trái","左側牆面","Left wall"],wall_r:["Tường phải","右側牆面","Right wall"],tall:["{0} cao hơn trần phòng","{0} 高於天花板","{0} is taller than the ceiling"],demoBtn:["Tải dự án mẫu","載入範例專案","Load demo project"],clrBtn:["Xóa hết nội thất","清空家具","Clear furniture"],demoNote:["Dự án mẫu có sẵn 8 món nội thất để biểu đồ có dữ liệu thật. Chi phí mẫu là NT$40,400, cao hơn ngân sách NT$30,000 nên có cảnh báo và đề xuất tiết kiệm.","範例專案內含 8 件家具，讓圖表有真實資料。範例花費 NT$40,400，高於預算 NT$30,000，因此會顯示警告與省錢建議。","A demo project with 8 items is preloaded so the charts show real data. Its cost is NT$40,400, above the NT$30,000 budget, so you see warnings and saving suggestions."],saveOk:["Đã lưu. Tải lại trang vẫn còn dự án.","已儲存，重新整理後仍會保留。","Saved. It will still be here after a reload."],saveFail:["Không lưu được vào trình duyệt này (có thể đang ở chế độ riêng tư). Dự án sẽ mất khi tải lại.","無法儲存到此瀏覽器（可能是無痕模式），重新整理後會消失。","Could not save in this browser (maybe private mode). The project is lost on reload."],
+f_type:["Loại","類別","Type"],all:["Tất cả","全部","All"],f_max:["Giá tối đa (NT$)","最高價格 (NT$)","Max price (NT$)"],f_w:["Cạnh dài tối đa (cm)","最長邊 (cm)","Max length (cm)"],f_kw:["Từ khóa","關鍵字","Keyword"],add:["Thêm vào phòng","加入房間","Add to room"],none:["Không có sản phẩm khớp. Hãy nới giá hoặc kích thước.","沒有符合的商品，請放寬價格或尺寸。","No matches. Try a higher price or larger size."],
+sel:["Đang chọn:","已選取：","Selected:"],nosel:["chưa chọn","未選取","none"],rot:["Xoay 90°","旋轉 90°","Rotate 90°"],del:["Xóa","刪除","Delete"],auto:["Tự xếp","自動排列","Auto-arrange"],chk:["Kiểm tra không gian","空間檢查","Space checks"],hint:["Kéo món đồ để di chuyển. Thêm đồ từ tab Nội thất. Vùng nét đứt là lối vào cần để trống.","拖曳家具移動。到「家具」分頁新增。虛線區為入口通道，請保持淨空。","Drag items to move them. Add items from the Furniture tab. The dashed zone is the entrance and should stay clear."],
+ok:["Không có lỗi bố trí","沒有配置問題","No layout problems"],over:["{0} vượt khỏi phạm vi phòng","{0} 超出房間範圍","{0} extends outside the room"],blk:["{0} chắn lối vào cửa","{0} 擋住門口","{0} blocks the doorway"],ovl:["{0} chồng lên {1}","{0} 與 {1} 重疊","{0} overlaps {1}"],dens:["Mật độ nội thất: {0}%","家具密度：{0}%","Furniture density: {0}%"],densHi:["Nội thất chiếm {0}% diện tích, lối đi sẽ chật (nên dưới 45%)","家具佔 {0}% 面積，走道會太窄（建議低於 45%）","Furniture covers {0}% of the floor, so walkways get tight (keep under 45%)"],doorLbl:["cửa","門","door"],
+h3:["Kéo để xoay, cuộn để thu phóng.","拖曳旋轉，滾輪縮放。","Drag to orbit, scroll to zoom."],no3d:["Trình duyệt này không hiển thị được 3D (WebGL).","此瀏覽器無法顯示 3D (WebGL)。","This browser cannot show 3D (WebGL)."],
+b_total:["Ngân sách","預算","Budget"],b_cost:["Chi phí dự kiến","預估花費","Estimated cost"],b_rem:["Còn lại","剩餘","Remaining"],b_used:["Đã dùng","使用率","Used"],b_opt:["Sau tối ưu","優化後","Optimized"],pie_t:["Chi phí theo loại","各類別花費","Cost by type"],bar_t:["So sánh phương án (NT$)","方案比較 (NT$)","Plan comparison (NT$)"],
+advH:["Gợi ý AI","AI 建議","AI recommendations"],noitems:["Chưa có nội thất. Hãy thêm đồ ở tab Nội thất hoặc dùng Chọn nội thất theo gợi ý.","尚無家具。請到「家具」分頁新增，或使用依建議選擇。","No furniture yet. Add some from the Furniture tab or use the suggestion picker."],overB:["Vượt ngân sách {0}.","超出預算 {0}。","Over budget by {0}."],left:["Còn dư {0}.","剩餘 {0}。","{0} left."],top:["Hạng mục tốn nhất: {0} ({1}% tổng chi phí).","花費最多：{0}（佔 {1}%）。","Biggest cost: {0} ({1}% of the total)."],savePlan:["Phương án tiết kiệm: {0}. Tổng mới {1}.","節省方案：{0}。新總額 {1}。","Saving plan: {0}. New total {1}."],still:["Vẫn vượt {0} dù đã chọn món rẻ nhất.","即使換成最便宜的仍超出 {0}。","Still {0} over even with the cheapest picks."],noswap:["Không còn món rẻ hơn để thay.","沒有更便宜的替代品。","No cheaper alternatives available."],savWord:["tiết kiệm {0}","省 {0}","saves {0}"],
+simH:["Mô phỏng ngân sách","預算模擬","Budget simulation"],simL:["Ngân sách thử","試算預算","Test budget"],simNo:["Thêm nội thất để mô phỏng.","請先加入家具再模擬。","Add furniture to simulate."],simOk:["Đủ ngân sách, còn dư {0}.","預算足夠，剩餘 {0}。","Within budget, {0} left."],simNeed:["Cần giảm {0}. ","需減少 {0}。","Need to cut {0}. "],simSwap:["Thay: {0}. Tổng mới {1}.","替換：{0}。新總額 {1}。","Swap: {0}. New total {1}."],simStill:["Vẫn vượt {0}.","仍超出 {0}。","Still {0} over."],
+t_item:["Món","品項","Item"],t_type:["Loại","類別","Type"],t_price:["Giá","價格","Price"],
+pn_ph:["Tên dự án","專案名稱","Project name"],p_save:["Lưu dự án","儲存專案","Save project"],p_open:["Mở","開啟","Open"],p_del:["Xóa","刪除","Delete"],p_def:["Thiết kế {0}","設計 {0}","Design {0}"],p_pdf:["Xuất PDF: dùng Export → PDF của trang artifact.","匯出 PDF：請使用此頁面的 Export → PDF。","PDF export: use Export → PDF on this artifact page."],
+col:["Màu","顏色","Color"]};
+const t=(k,...a)=>{let s=(T[k]||[k,k,k])[LI[lang]];a.forEach((v,i)=>{s=s.split("{"+i+"}").join(v)});return s};
+const SK=["min","sca","jap","mod","kor"],NK=["sleep","study","work","store","dine","cook","relax"],TK=["bed","desk","chair","ward","shelf","table","lamp","sofa","tv","coffee","night","dresser","mirror","rug","plant","fridge","kitchen","washer","shoe","bin","ac","fan","curtain"];const FLAT=["rug","ac","curtain"];
+const COL={bed:"#7fae8b",desk:"#c9a46f",chair:"#a9c5a0",ward:"#b9a27f",shelf:"#d3b98a",table:"#d9c58a",lamp:"#f0c75e",sofa:"#8fb39a",tv:"#b58b5a",coffee:"#c9b28a",night:"#cfae82",dresser:"#bfa17a",mirror:"#bcd8df",rug:"#cfe0bf",plant:"#5b9a6f",fridge:"#dfe6e2",kitchen:"#d8d2c2",washer:"#e3e8ec",shoe:"#b9a27f",bin:"#9fb0a6",ac:"#eef3f5",fan:"#9cc3cf",curtain:"#9fd0b3"};
+const HT={bed:45,desk:75,chair:90,ward:190,shelf:160,table:75,lamp:150,sofa:85,tv:110,coffee:40,night:50,dresser:90,mirror:170,rug:2,plant:90,fridge:170,kitchen:90,washer:85,shoe:100,bin:60,ac:30,fan:120,curtain:220};
+// [id,type,[vi,zh,en],w,d,price,style]
+const CAT=[
+["g1","bed",["Giường đơn gỗ sồi","橡木單人床","Oak single bed"],100,200,8500,"sca"],["g2","bed",["Giường đơn tối giản","極簡單人床","Minimal single bed"],90,190,5200,"min"],["g3","bed",["Giường đôi bọc vải","布面雙人床","Fabric double bed"],150,200,13800,"mod"],["g4","bed",["Giường thấp kiểu Nhật","日式低矮床","Japanese low bed"],100,200,9800,"jap"],
+["b1","desk",["Bàn làm việc 120","120 工作桌","Desk 120"],120,60,3200,"min"],["b2","desk",["Bàn gấp gọn 90","90 折疊桌","Folding desk 90"],90,50,1800,"kor"],["b3","desk",["Bàn gỗ óc chó 140","140 胡桃木桌","Walnut desk 140"],140,70,7600,"mod"],
+["c1","chair",["Ghế xoay văn phòng","辦公旋轉椅","Office swivel chair"],55,55,2400,"mod"],["c2","chair",["Ghế gỗ đơn giản","簡約木椅","Simple wood chair"],45,45,1100,"sca"],["c3","chair",["Ghế ngồi bệt Nhật","日式和室椅","Floor chair"],50,50,1500,"jap"],
+["t1","ward",["Tủ 2 cánh","雙門衣櫃","2-door wardrobe"],100,55,6200,"min"],["t2","ward",["Tủ trượt 150","150 推拉衣櫃","Sliding wardrobe 150"],150,60,9800,"mod"],["t3","ward",["Tủ mở giá treo","開放式衣架櫃","Open rack wardrobe"],90,45,2900,"kor"],
+["k1","shelf",["Kệ 5 tầng hẹp","窄版五層書架","Slim 5-tier shelf"],60,30,2100,"sca"],["k2","shelf",["Kệ tường rộng","寬版壁架","Wide wall shelf"],120,30,3600,"min"],
+["a1","table",["Bàn ăn tròn 80","80 圓餐桌","Round table 80"],80,80,3900,"sca"],["a2","table",["Bàn gấp 2 người","雙人折疊餐桌","Folding table for 2"],70,60,1900,"kor"],
+["d1","lamp",["Đèn cây","落地燈","Floor lamp"],35,35,1300,"jap"],["d2","lamp",["Đèn bàn LED","LED 檯燈","LED desk lamp"],20,20,600,"min"],
+["s1","sofa",["Sofa đơn","單人沙發","Single sofa"],80,85,4800,"min"],["s2","sofa",["Sofa 2 chỗ vải","布面雙人沙發","2-seat fabric sofa"],150,85,9500,"sca"],["s3","sofa",["Sofa giường gấp","沙發床","Sofa bed"],190,90,11800,"kor"],
+["v1","tv",["Kệ TV thấp 120","120 低電視櫃","Low TV stand 120"],120,35,3300,"min"],["v2","tv",["Kệ TV gỗ 150","150 木質電視櫃","Wood TV stand 150"],150,40,5200,"sca"],
+["m1","coffee",["Bàn trà tròn 60","60 圓茶几","Round coffee table 60"],60,60,1900,"sca"],["m2","coffee",["Bàn trà kiểu Nhật","日式矮茶几","Japanese low table"],80,50,2400,"jap"],
+["n1","night",["Tủ đầu giường nhỏ","小型床頭櫃","Small nightstand"],40,35,1200,"min"],["n2","night",["Tủ đầu giường 2 ngăn","雙抽床頭櫃","2-drawer nightstand"],45,40,1800,"mod"],
+["r1","dresser",["Tủ 4 ngăn kéo","四抽斗櫃","4-drawer dresser"],80,45,4200,"sca"],["r2","dresser",["Tủ ngăn kéo cao","高斗櫃","Tall dresser"],60,40,3500,"kor"],
+["i1","mirror",["Gương đứng","落地鏡","Standing mirror"],50,10,1500,"min"],["i2","mirror",["Gương tròn treo tường","圓形壁鏡","Round wall mirror"],60,10,1100,"mod"],
+["u1","rug",["Thảm vuông 140","140 方形地毯","Square rug 140"],140,140,1900,"sca"],["u2","rug",["Thảm tròn 100","100 圓形地毯","Round rug 100"],100,100,1300,"kor"],["u3","rug",["Thảm trải sàn 200x140","200x140 大地毯","Large rug 200x140"],200,140,2900,"mod"],
+["p1","plant",["Cây lưỡi hổ","虎尾蘭","Snake plant"],30,30,450,"min"],["p2","plant",["Cây monstera","龜背芋","Monstera"],40,40,800,"sca"],
+["f1","fridge",["Tủ lạnh mini 90L","90L 小冰箱","Mini fridge 90L"],48,50,5200,"min"],["f2","fridge",["Tủ lạnh 2 cánh 180L","180L 雙門冰箱","Fridge 180L"],55,60,9800,"mod"],
+["z1","kitchen",["Bếp từ và tủ thấp 120","120 電磁爐廚櫃","Cooktop base unit 120"],120,60,8200,"mod"],["z2","kitchen",["Kệ bếp mini 80","80 迷你廚櫃","Mini kitchen unit 80"],80,45,4300,"min"],
+["w1","washer",["Máy giặt cửa trên 6kg","6kg 上掀洗衣機","Top-load washer 6kg"],55,58,7800,"min"],["w2","washer",["Máy giặt cửa trước 8kg","8kg 滾筒洗衣機","Front-load washer 8kg"],60,60,12500,"mod"],
+["h1","shoe",["Kệ giày 3 tầng","三層鞋架","3-tier shoe rack"],60,30,1100,"min"],["h2","shoe",["Tủ giày thấp","低鞋櫃","Low shoe cabinet"],80,30,2600,"jap"],
+["o1","bin",["Thùng rác đạp chân","腳踏垃圾桶","Pedal bin"],25,25,450,"min"],["o2","bin",["Thùng rác có nắp","有蓋垃圾桶","Lidded bin"],30,30,380,"mod"],
+["ac1","ac",["Điều hòa treo tường 0.75 HP","0.75 噸壁掛冷氣","Split AC 0.75 HP"],80,20,11800,"jap"],["ac2","ac",["Điều hòa treo tường 1 HP","1 噸壁掛冷氣","Split AC 1 HP"],85,22,14800,"min"],["ac3","ac",["Điều hòa inverter 1.5 HP","1.5 噸變頻冷氣","Inverter AC 1.5 HP"],95,25,19800,"mod"],
+["fn1","fan",["Quạt cây đứng","立扇","Standing fan"],40,40,1200,"min"],["fn2","fan",["Quạt tháp không cánh","無葉塔扇","Bladeless tower fan"],25,25,2800,"mod"],["fn3","fan",["Quạt bàn nhỏ","桌扇","Desk fan"],25,25,500,"kor"],
+["cr1","curtain",["Rèm vải trắng 200","200 白色布簾","White fabric curtain 200"],200,10,1600,"min"],["cr2","curtain",["Rèm xanh lá 150","150 綠色窗簾","Green curtain 150"],150,10,1300,"sca"],["cr3","curtain",["Rèm cuốn tre","竹捲簾","Bamboo roll blind"],120,8,1100,"jap"],
+["f3","fridge",["Tủ lạnh 1 cánh 130L","130L 單門冰箱","Single-door fridge 130L"],50,55,6800,"sca"],["f4","fridge",["Tủ lạnh ngăn đá dưới 220L","220L 下冷凍冰箱","Bottom-freezer fridge 220L"],55,62,11500,"kor"]];
+const BYID=Object.fromEntries(CAT.map(c=>[c[0],c]));
+const nm=c=>c[2][LI[lang]],tn=k=>t("ty_"+k),sn=k=>t("s_"+k);
+const fmt=n=>"NT$"+Math.round(n).toLocaleString("en-US");
+// Chỉ mục đảo: từ khóa (mọi ngôn ngữ) → tập mã nội thất (CH14)
+const INV={};CAT.forEach(c=>{c[2].concat(TK.includes(c[1])?T["ty_"+c[1]]:[],T["s_"+c[6]]).forEach(s=>s.toLowerCase().split(/\s+/).forEach(w=>{(INV[w]=INV[w]||new Set()).add(c[0])}))});
+
+// Hình minh họa
+const ILLU=`<svg viewBox="0 0 320 210" class="illu" role="img" aria-label="Room illustration"><defs><clipPath id="cp"><rect width="320" height="210" rx="14"/></clipPath></defs><g clip-path="url(#cp)"><rect width="320" height="210" fill="#f4faf6"/><rect y="150" width="320" height="60" fill="#cfe8d7"/><rect x="200" y="28" width="82" height="72" fill="#cfe6ee" stroke="#8a6a47" stroke-width="4"/><path d="M241 28v72M200 64h82" stroke="#8a6a47" stroke-width="3"/><circle cx="224" cy="48" r="9" fill="#f5d36b"/><rect x="24" y="48" width="96" height="5" rx="2" fill="#8a6a47"/><rect x="32" y="30" width="9" height="18" fill="#c98b5e"/><rect x="43" y="26" width="9" height="22" fill="#3e7b55"/><rect x="54" y="32" width="9" height="16" fill="#e0b85a"/><ellipse cx="170" cy="188" rx="72" ry="12" fill="#b9d4a8"/><rect x="18" y="92" width="14" height="64" rx="4" fill="#8a6a47"/><rect x="24" y="112" width="122" height="40" rx="7" fill="#3e7b55"/><rect x="38" y="103" width="36" height="15" rx="7" fill="#fffcf4"/><rect x="84" y="112" width="62" height="40" rx="7" fill="#6fa27f"/><rect x="30" y="152" width="6" height="8" fill="#8a6a47"/><rect x="134" y="152" width="6" height="8" fill="#8a6a47"/><path d="M172 98v54" stroke="#8a6a47" stroke-width="3"/><path d="M158 98h28l-6-22h-16z" fill="#f0c75e"/><rect x="164" y="150" width="16" height="4" rx="2" fill="#8a6a47"/><rect x="262" y="130" width="26" height="24" rx="4" fill="#c98b5e"/><ellipse cx="268" cy="116" rx="6" ry="16" transform="rotate(-25 268 116)" fill="#3e7b55"/><ellipse cx="284" cy="114" rx="6" ry="16" transform="rotate(25 284 114)" fill="#3e7b55"/><ellipse cx="276" cy="108" rx="6" ry="18" fill="#5b9a6f"/></g></svg>`;
+const ICO={bed:'<rect x="6" y="18" width="52" height="18" rx="3" fill="#3e7b55"/><rect x="6" y="10" width="8" height="28" rx="2" fill="#8a6a47"/><rect x="16" y="13" width="15" height="8" rx="4" fill="#fffcf4"/>',desk:'<rect x="6" y="14" width="52" height="5" rx="2" fill="#b58b5a"/><rect x="10" y="19" width="4" height="18" fill="#8a6a47"/><rect x="50" y="19" width="4" height="18" fill="#8a6a47"/><rect x="34" y="19" width="14" height="12" fill="#d8c3a0"/>',chair:'<rect x="22" y="7" width="20" height="15" rx="3" fill="#7fae8b"/><rect x="22" y="22" width="20" height="5" rx="2" fill="#3e7b55"/><rect x="24" y="27" width="3" height="13" fill="#8a6a47"/><rect x="37" y="27" width="3" height="13" fill="#8a6a47"/>',ward:'<rect x="15" y="4" width="34" height="36" rx="3" fill="#c9b28a"/><path d="M32 4v36" stroke="#8a6a47" stroke-width="2"/><circle cx="29" cy="22" r="1.7" fill="#5a4630"/><circle cx="35" cy="22" r="1.7" fill="#5a4630"/>',shelf:'<rect x="17" y="4" width="30" height="36" fill="none" stroke="#8a6a47" stroke-width="3"/><path d="M17 16h30M17 28h30" stroke="#8a6a47" stroke-width="2"/><rect x="21" y="8" width="4" height="8" fill="#3e7b55"/><rect x="27" y="10" width="4" height="6" fill="#e0b85a"/><rect x="33" y="20" width="5" height="8" fill="#c98b5e"/>',table:'<ellipse cx="32" cy="15" rx="22" ry="6" fill="#b58b5a"/><rect x="30" y="19" width="4" height="18" fill="#8a6a47"/><rect x="22" y="36" width="20" height="3" rx="1.5" fill="#8a6a47"/>',lamp:'<path d="M22 6h20l5 16H17z" fill="#f0c75e"/><rect x="31" y="22" width="2" height="15" fill="#8a6a47"/><rect x="22" y="36" width="20" height="4" rx="2" fill="#8a6a47"/>',sofa:'<rect x="8" y="14" width="48" height="16" rx="5" fill="#6fa27f"/><rect x="4" y="18" width="10" height="18" rx="4" fill="#3e7b55"/><rect x="50" y="18" width="10" height="18" rx="4" fill="#3e7b55"/><rect x="12" y="24" width="40" height="12" rx="3" fill="#8fc29a"/><rect x="12" y="38" width="3" height="4" fill="#8a6a47"/><rect x="49" y="38" width="3" height="4" fill="#8a6a47"/>',tv:'<rect x="10" y="5" width="44" height="22" rx="2" fill="#2f3a35"/><rect x="12" y="7" width="40" height="18" fill="#9cc3cf"/><rect x="12" y="30" width="40" height="8" rx="2" fill="#b58b5a"/><rect x="16" y="38" width="3" height="4" fill="#8a6a47"/><rect x="45" y="38" width="3" height="4" fill="#8a6a47"/>',coffee:'<ellipse cx="32" cy="18" rx="20" ry="7" fill="#c9a46f"/><rect x="14" y="20" width="3" height="16" fill="#8a6a47"/><rect x="47" y="20" width="3" height="16" fill="#8a6a47"/><rect x="28" y="11" width="8" height="5" rx="1" fill="#fffcf4"/>',night:'<rect x="18" y="12" width="28" height="26" rx="3" fill="#cfae82"/><path d="M18 25h28" stroke="#8a6a47" stroke-width="2"/><circle cx="32" cy="18" r="1.6" fill="#5a4630"/><circle cx="32" cy="31" r="1.6" fill="#5a4630"/><path d="M26 12l2-6h8l2 6z" fill="#f0c75e"/>',dresser:'<rect x="12" y="8" width="40" height="30" rx="3" fill="#bfa17a"/><path d="M12 18h40M12 28h40" stroke="#8a6a47" stroke-width="2"/><rect x="28" y="12" width="8" height="2" fill="#5a4630"/><rect x="28" y="22" width="8" height="2" fill="#5a4630"/><rect x="28" y="32" width="8" height="2" fill="#5a4630"/>',mirror:'<ellipse cx="32" cy="22" rx="14" ry="19" fill="#bcd8df" stroke="#8a6a47" stroke-width="3"/><path d="M26 14q6-4 10 2" stroke="#fff" stroke-width="2" fill="none"/>',rug:'<ellipse cx="32" cy="24" rx="26" ry="12" fill="#cfe0bf" stroke="#3e7b55" stroke-width="2"/><ellipse cx="32" cy="24" rx="17" ry="7" fill="none" stroke="#3e7b55" stroke-dasharray="3 3"/>',plant:'<rect x="23" y="28" width="18" height="13" rx="3" fill="#c98b5e"/><ellipse cx="26" cy="20" rx="5" ry="12" transform="rotate(-25 26 20)" fill="#3e7b55"/><ellipse cx="38" cy="20" rx="5" ry="12" transform="rotate(25 38 20)" fill="#3e7b55"/><ellipse cx="32" cy="16" rx="5" ry="13" fill="#5b9a6f"/>',fridge:'<rect x="20" y="3" width="24" height="38" rx="3" fill="#e4ebe7" stroke="#9fb0a6" stroke-width="2"/><path d="M20 16h24" stroke="#9fb0a6" stroke-width="2"/><rect x="38" y="8" width="2" height="5" fill="#6b7d73"/><rect x="38" y="20" width="2" height="9" fill="#6b7d73"/>',kitchen:'<rect x="8" y="17" width="48" height="22" rx="2" fill="#d8d2c2"/><rect x="8" y="13" width="48" height="5" rx="1" fill="#8a6a47"/><circle cx="20" cy="9" r="3" fill="#2f3a35"/><circle cx="30" cy="9" r="3" fill="#2f3a35"/><path d="M36 18v21" stroke="#9a937f" stroke-width="2"/><rect x="42" y="24" width="8" height="2" fill="#6b7d73"/>',washer:'<rect x="16" y="4" width="32" height="37" rx="3" fill="#e5eaee" stroke="#9fb0a6" stroke-width="2"/><circle cx="32" cy="26" r="9" fill="#9cc3cf" stroke="#6b7d73" stroke-width="2"/><rect x="20" y="8" width="8" height="3" fill="#6b7d73"/><circle cx="41" cy="9" r="1.8" fill="#3e7b55"/>',shoe:'<rect x="12" y="8" width="40" height="30" fill="none" stroke="#8a6a47" stroke-width="3"/><path d="M12 18h40M12 28h40" stroke="#8a6a47" stroke-width="2"/><path d="M16 17q4-6 9-2v3h-9zM30 27q4-6 9-2v3h-9z" fill="#c98b5e"/><path d="M34 17q4-6 9-2v3h-9z" fill="#3e7b55"/>',bin:'<path d="M22 12h20l-2 27H24z" fill="#9fb0a6"/><rect x="19" y="8" width="26" height="5" rx="2" fill="#6b7d73"/><path d="M28 16v18M36 16v18" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>',ac:'<rect x="6" y="8" width="52" height="16" rx="4" fill="#f3f7f8" stroke="#9fb0a6" stroke-width="2"/><rect x="10" y="18" width="44" height="3" rx="1.5" fill="#cfe0e6"/><circle cx="50" cy="13" r="1.8" fill="#2e8b57"/><path d="M16 28q3 4 0 8M28 28q3 4 0 8M40 28q3 4 0 8" stroke="#8fc2d6" stroke-width="2" fill="none" stroke-linecap="round"/>',fan:'<circle cx="32" cy="15" r="11" fill="#e8f2f5" stroke="#9fb0a6" stroke-width="2"/><path d="M32 15q-3-8 2-9q4 5-2 9zM32 15q8-2 9 3q-5 4-9-3zM32 15q-5 6-9 3q0-5 9-3z" fill="#7fae8b"/><rect x="30.5" y="26" width="3" height="11" fill="#8a6a47"/><rect x="22" y="37" width="20" height="3" rx="1.5" fill="#8a6a47"/>',curtain:'<rect x="6" y="5" width="52" height="3" rx="1.5" fill="#8a6a47"/><path d="M8 8h20v32q-5-3-10 0t-10 0z" fill="#9fd0b3"/><path d="M36 8h20v32q-5-3-10 0t-10 0z" fill="#9fd0b3"/><path d="M14 8v30M20 8v31M42 8v31M48 8v30" stroke="#6fae8a" stroke-width="1.5"/>'};
+const icon=k=>`<svg class="ic" viewBox="0 0 64 44" aria-hidden="true">${ICO[k]}</svg>`;
+
+let S={L:5,W:4,B:30000,style:"min",door:"bl",needs:["sleep","work"],items:[]},sel=null,nid=1,pie,bar,cur="dash",view="2d",mem=[],prof={};
+function load(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return localStorage.getItem(k)!==null}catch(e){return false}}
+mem=load("minispace",[]);prof=load("ms_profile",{});
+
+// Giao diện & ngôn ngữ
+const TABS=["dash","room","ai","furn","lay","bud","proj"];
+const tabs=$("tabs");TABS.forEach(id=>{const b=document.createElement("button");b.dataset.id=id;b.setAttribute("role","tab");b.onclick=()=>go(id);tabs.appendChild(b)});
+function fillSel(el,opts,val){el.innerHTML="";opts.forEach(([v,l])=>el.add(new Option(l,v)));if(val!=null)el.value=val}
+function applyLang(){document.documentElement.lang={vi:"vi",zh:"zh-Hant",en:"en"}[lang];$("lang").value=lang;
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=t(e.dataset.p));
+ [...tabs.children].forEach(b=>b.textContent=t("tab_"+b.dataset.id));
+ fillSel($("stySel"),SK.map(k=>[k,sn(k)]),S.style);fillSel($("pSty"),SK.map(k=>[k,sn(k)]),prof.style||"min");
+ fillSel($("doorSel"),["bl","br","tl","tr"].map(k=>[k,t("d_"+k)]),S.door);fillSel($("winSel"),["n","t","b","l","r"].map(k=>[k,t("wall_"+k)]),S.win||"n");fillSel($("outSel"),["t","b","l","r"].map(k=>[k,t("wall_"+k)]),S.out||"l");
+ const ft=$("fType").value;fillSel($("fType"),[["",t("all")]].concat(TK.map(k=>[k,tn(k)])),ft);
+ $("needsBox").innerHTML=NK.map(k=>`<label style="color:var(--ink)"><input type="checkbox" value="${k}" ${S.needs.includes(k)?"checked":""} style="width:auto"> ${t("n_"+k)}</label>`).join("");
+ $("h3").textContent=t("h3");$("illu").innerHTML=ILLU;$("pName2").value=prof.name||"";$("pCity").value=prof.city||"";$("pBud").value=prof.budget||"";
+ go(cur)}
+$("lang").addEventListener("change",e=>{lang=e.target.value;try{localStorage.setItem("ms_lang",lang)}catch(x){}applyLang()});
+function go(id){cur=id;TABS.forEach(i=>$(i).classList.toggle("on",i===id));[...tabs.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.id===id));
+ if(id==="lay")setView(view);if(id==="bud")budget();if(id==="proj"||id==="dash")lists();if(id==="furn")catalog();if(id==="ai")analyze(true);
+ try{location.hash=id}catch(e){}}
+function readRoom(){S.L=+$("iL").value||5;S.W=+$("iW").value||4;S.B=+$("iB").value||0;S.style=$("stySel").value||"min";S.door=$("doorSel").value||"bl";S.H=+$("iH").value||260;S.dw=+$("iDW").value||90;S.ww=+$("iWW").value||120;S.win=$("winSel").value||"n";S.out=$("outSel").value||"l";S.needs=[...$("needsBox").querySelectorAll("input:checked")].map(i=>i.value);$("iA").value=(S.L*S.W).toFixed(1)}
+["iL","iW","iB","stySel","doorSel","iH","iDW","winSel","iWW","outSel"].forEach(i=>$(i).addEventListener("input",()=>{readRoom();if(!["iB","stySel"].includes(i)&&cur==="lay")draw()}));
+$("needsBox").addEventListener("change",readRoom);
+
+// AI gợi ý theo luật
+function analyze(quiet){readRoom();const a=S.L*S.W,n=S.needs;
+ const pal={min:["#f5f5f2","#cfd4d8","#2b3138"],sca:["#f4f1ec","#c8b9a6","#5d7f8f"],jap:["#efe8dc","#a88b63","#3a3a35"],mod:["#e9edf2","#4a5868","#d4a24c"],kor:["#f6efea","#d9bfb2","#8f9aa3"]}[S.style];
+ const must=["bed"];if(n.includes("study")||n.includes("work"))must.push("desk","chair");if(n.includes("store"))must.push("ward","shelf");else must.push("ward");if(n.includes("dine"))must.push("table");if(n.includes("cook"))must.push("fridge","kitchen");if(n.includes("relax"))must.push("sofa","tv","rug");must.push("night","lamp","ac","curtain");S.must=must;
+ const tip=t(a<18?"tip1":a<=25?"tip2":"tip3"),why=S.style==="min"?t("why_min"):t("why_o",n.map(k=>t("n_"+k)).join(", "));
+ $("aiOut").innerHTML=`<p class="tag" style="background:#fff3cd;color:#664d03">⚠ ${t("ai_badge")}</p><p>${t("ai_a",S.L,S.W,a.toFixed(1),fmt(S.B),fmt(S.B/a),tip)}</p><p>${t("ai_sty",sn(S.style),why)}</p>
+ <p><b>${t("ai_pal")}:</b> ${pal.map(c=>`<span style="display:inline-block;width:28px;height:28px;border-radius:6px;background:${c};border:1px solid var(--line);vertical-align:middle;margin-right:4px"></span>`).join("")}</p>
+ <p><b>${t("ai_mat")}:</b> ${t("m_"+S.style)}.</p><p><b>${t("ai_must")}:</b> ${must.map(tn).join(", ")}.</p><p><b>${t("photoH")}:</b> ${[null].concat(must).map(k=>`<a class="tag" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(T["s_"+S.style][2]+" "+(k?T["ty_"+k][2]:"small apartment room")+" interior")}">${k?tn(k):t("roomPh")}</a>`).join(" ")}</p>
+ <button class="p" onclick="autoPick()">${t("ai_pick")}</button> <button class="g" onclick="go('furn')">${t("ai_see")}</button>`;
+ if(!quiet)go("ai")}
+function autoPick(){S.items=[];S.must.forEach(k=>{const o=CAT.filter(c=>c[1]===k).sort((a,b)=>(b[6]===S.style)-(a[6]===S.style)||a[5]-b[5]);if(o[0])S.items.push({uid:nid++,id:o[0][0],x:0,y:0,r:0})});autoFit();go("lay")}
+
+// Nội thất
+function search(){const q=$("fQ").value.trim().toLowerCase();let ids=null;
+ if(q)q.split(/\s+/).forEach(w=>{const s=new Set();Object.keys(INV).forEach(k=>{if(k.includes(w))INV[k].forEach(i=>s.add(i))});ids=ids?new Set([...ids].filter(x=>s.has(x))):s});
+ return CAT.filter(c=>(!ids||ids.has(c[0]))&&(!$("fType").value||c[1]===$("fType").value)&&c[5]<=+$("fMax").value&&Math.max(c[3],c[4])<=+$("fW").value)}
+function catalog(){const r=search();$("cat").innerHTML=r.map(c=>`<div class="item">${icon(c[1])}<b>${nm(c)}</b><div style="color:var(--mute);font-size:13px">${tn(c[1])} · ${c[3]}×${c[4]} cm · ${sn(c[6])}</div><div>${fmt(c[5])}</div><button class="g" style="margin-top:6px" onclick="addItem('${c[0]}')">${t("add")}</button></div>`).join("")||t("none")}
+["fType","fMax","fW","fQ"].forEach(i=>$(i).addEventListener("input",catalog));
+function addItem(id){S.items.push({uid:nid++,id,x:S.W*50,y:S.L*50,r:0});sel=S.items.at(-1).uid;go("lay")}
+
+// 2D
+const svg=$("plan");
+const dim=it=>{const c=BYID[it.id];return it.r%180?[c[4],c[3]]:[c[3],c[4]]};
+function doorRect(){const w=S.W*100,l=S.L*100,s=S.dw||90;return {bl:[0,l-s,s,s],br:[w-s,l-s,s,s],tl:[0,0,s,s],tr:[w-s,0,s,s]}[S.door]}
+const hit=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3];
+function checks(){const out=[],w=S.W*100,l=S.L*100,dr=doorRect();let area=0;
+ S.items.forEach(it=>{const [iw,ih]=dim(it),c=BYID[it.id],r=[it.x,it.y,iw,ih];if(!FLAT.includes(c[1]))area+=iw*ih;it.bad=false;
+  if(it.x<0||it.y<0||it.x+iw>w||it.y+ih>l){out.push(t("over",nm(c)));it.bad=true}
+  if(HT[c[1]]>S.H-10){out.push(t("tall",nm(c)));it.bad=true}if(c[1]!=="lamp"&&!FLAT.includes(c[1])&&hit(r,dr)){out.push(t("blk",nm(c)));it.bad=true}});
+ for(let i=0;i<S.items.length;i++)for(let j=i+1;j<S.items.length;j++){const a=S.items[i],b=S.items[j];if(!FLAT.includes(BYID[a.id][1])&&!FLAT.includes(BYID[b.id][1])&&hit([a.x,a.y,...dim(a)],[b.x,b.y,...dim(b)])){out.push(t("ovl",nm(BYID[a.id]),nm(BYID[b.id])));a.bad=b.bad=true}}
+ const pct=area/(w*l)*100;if(pct>45)out.push(t("densHi",pct.toFixed(0)));return {list:out,pct}}
+function draw(){const w=S.W*100,l=S.L*100;svg.setAttribute("viewBox",`-30 -30 ${w+60} ${l+60}`);let h="";
+ for(let x=0;x<=w;x+=50)h+=`<line x1="${x}" y1="0" x2="${x}" y2="${l}" stroke="var(--grid)"/>`;for(let y=0;y<=l;y+=50)h+=`<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="var(--grid)"/>`;
+ h+=`<rect x="0" y="0" width="${w}" height="${l}" fill="none" stroke="var(--ink)" stroke-width="6"/>`;
+ const d=doorRect();h+=`<rect x="${d[0]}" y="${d[1]}" width="${d[2]}" height="${d[3]}" fill="none" stroke="var(--acc)" stroke-dasharray="8 6" stroke-width="3"/><text x="${d[0]+6}" y="${d[1]+20}" font-size="16" fill="var(--acc)">${t("doorLbl")}</text>`;
+ h+=`<text x="${w/2}" y="-10" font-size="18" text-anchor="middle" fill="var(--mute)">${w} cm</text><text x="${w+8}" y="${l/2}" font-size="18" fill="var(--mute)">${l}</text>`;
+ const c=checks();h+=wallMarks(w,l);
+ [...S.items].sort((a,b)=>(BYID[b.id][1]==="rug")-(BYID[a.id][1]==="rug")).forEach(it=>{const [iw,ih]=dim(it),C=BYID[it.id];h+=`<g data-u="${it.uid}" style="cursor:grab"><rect x="${it.x}" y="${it.y}" width="${iw}" height="${ih}" rx="6" fill="${COL[C[1]]}" fill-opacity=".9" stroke="${it.bad?"var(--bad)":it.uid===sel?"var(--acc)":"var(--ink)"}" stroke-width="${it.bad||it.uid===sel?5:2}"/><text x="${it.x+iw/2}" y="${it.y+ih/2+5}" font-size="${Math.min(18,iw/4)}" text-anchor="middle" fill="#1f3a2b" pointer-events="none">${tn(C[1])}</text></g>`});
+ svg.innerHTML=h;const si=S.items.find(i=>i.uid===sel);$("selName").textContent=si?nm(BYID[si.id]):t("nosel");
+ $("checks").innerHTML=(c.list.length?c.list.map(x=>`<li class="warn">${x}</li>`).join(""):`<li class="good">${t("ok")}</li>`)+`<li>${t("dens",c.pct.toFixed(0))}</li>`;
+ $("dItems").textContent=S.items.length;if(view==="3d"&&R3)build3()}
+function wallMarks(w,l){let h="";const ww=Math.min(S.ww||120,S.win==="l"||S.win==="r"?l:w);
+ if(S.win&&S.win!=="n"){const v=S.win==="l"||S.win==="r";h+=v?`<rect x="${S.win==="l"?-9:w+1}" y="${(l-ww)/2}" width="8" height="${ww}" fill="#8fd0e8" stroke="var(--acc)" stroke-width="2"/>`:`<rect x="${(w-ww)/2}" y="${S.win==="t"?-9:l+1}" width="${ww}" height="8" fill="#8fd0e8" stroke="var(--acc)" stroke-width="2"/>`}
+ const o={t:[w*.7,-14],b:[w*.7,l+14],l:[-14,l*.35],r:[w+14,l*.35]}[S.out||"l"];h+=`<circle cx="${o[0]}" cy="${o[1]}" r="8" fill="#f0c75e" stroke="var(--ink)" stroke-width="1.5"/><text x="${o[0]}" y="${o[1]+5}" font-size="12" text-anchor="middle">⚡</text>`;return h}
+function loadDemo(show){S.L=4.5;S.W=4;S.B=30000;S.style="min";S.door="bl";S.H=260;S.dw=90;S.win="r";S.ww=120;S.out="l";S.needs=["sleep","work","cook"];
+ const D=[["g2",0,0],["b1",270,0],["c1",300,70],["t1",295,395],["k1",100,0],["d1",180,0],["f1",340,200],["ac2",150,0]];
+ S.items=D.map((d,i)=>({uid:i+1,id:d[0],x:d[1],y:d[2],r:0}));nid=D.length+1;sel=null;
+ $("iL").value=S.L;$("iW").value=S.W;$("iB").value=S.B;$("iH").value=S.H;$("iDW").value=S.dw;$("iWW").value=S.ww;
+ [["stySel",S.style],["doorSel",S.door],["winSel",S.win],["outSel",S.out]].forEach(([i,v])=>{if($(i).options.length)$(i).value=v});
+ $("needsBox").querySelectorAll("input").forEach(c=>c.checked=S.needs.includes(c.value));
+ if(show){readRoom();go("bud")}}
+let drag=null;
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+svg.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-u]");if(!g){sel=null;draw();return}sel=+g.dataset.u;const it=S.items.find(i=>i.uid===sel),p=pt(e);drag={it,dx:p.x-it.x,dy:p.y-it.y};svg.setPointerCapture(e.pointerId);draw()});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const p=pt(e);drag.it.x=Math.round((p.x-drag.dx)/5)*5;drag.it.y=Math.round((p.y-drag.dy)/5)*5;draw()});
+svg.addEventListener("pointerup",()=>{drag=null});
+function rot(){const it=S.items.find(i=>i.uid===sel);if(it){it.r=(it.r+90)%360;draw()}}
+function del(){S.items=S.items.filter(i=>i.uid!==sel);sel=null;draw()}
+function autoFit(){const w=S.W*100,l=S.L*100,dr=doorRect(),placed=[];
+ [...S.items].sort((a,b)=>BYID[b.id][3]*BYID[b.id][4]-BYID[a.id][3]*BYID[a.id][4]).forEach(it=>{let ok=false;
+  for(const rr of [0,90]){it.r=rr;const [iw,ih]=dim(it);for(let y=0;y+ih<=l&&!ok;y+=10)for(let x=0;x+iw<=w&&!ok;x+=10){const r=[x,y,iw,ih],ty=BYID[it.id][1],lamp=ty==="lamp";if(FLAT.includes(ty)){it.x=ty==="curtain"?Math.max(0,w-iw):Math.max(0,Math.round((w-iw)/2));it.y=ty==="rug"?Math.max(0,Math.round((l-ih)/2)):0;ok=true;continue}if((!lamp&&hit(r,dr))||placed.some(p=>hit(r,p)))continue;it.x=x;it.y=y;placed.push(r);ok=true}if(ok)break}
+  if(!ok){it.r=0;it.x=0;it.y=0}});if(cur==="lay")draw()}
+
+// 3D (Three.js, xoay bằng kéo chuột)
+let R3=null,dr3=null;
+function init3(){if(R3||R3===false)return R3;
+ try{const cv=$("cv3"),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);sc.add(new THREE.HemisphereLight(0xffffff,0xbfd0b5,.95));const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(4,7,5);sc.add(dl);
+  const g=new THREE.Group();sc.add(g);R3={r,sc,cam,g,th:.7,ph:.95,d:8};
+  cv.addEventListener("pointerdown",e=>{dr3={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{if(!dr3)return;R3.th-=(e.clientX-dr3.x)*.01;R3.ph=Math.max(.2,Math.min(1.5,R3.ph-(e.clientY-dr3.y)*.01));dr3={x:e.clientX,y:e.clientY};render3()});
+  cv.addEventListener("pointerup",()=>{dr3=null});
+  cv.addEventListener("wheel",e=>{e.preventDefault();R3.d=Math.max(3,Math.min(18,R3.d+e.deltaY*.01));render3()},{passive:false});
+ }catch(e){R3=false}return R3}
+function render3(){if(!R3)return;const {r,sc,cam,th,ph,d}=R3;cam.position.set(d*Math.sin(ph)*Math.sin(th),d*Math.cos(ph),d*Math.sin(ph)*Math.cos(th));cam.lookAt(0,.7,0);r.render(sc,cam)}
+function box(w,h,d,col,x,y,z,op){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col,transparent:op!=null,opacity:op==null?1:op}));m.position.set(x,y,z);R3.g.add(m);return m}
+function build3(){const g=R3.g;while(g.children.length)g.remove(g.children[0]);const W=S.W,L=S.L,dr=doorRect(),hh=(S.H||260)/100;
+ box(W,.05,L,0xd3ead9,0,-.025,0);box(W,hh,.08,0xf4faf6,0,hh/2,-L/2-.04,.92);box(.08,hh,L,0xeaf4ee,-W/2-.04,hh/2,0,.92);
+ if(S.win&&S.win!=="n"){const ww=(S.ww||120)/100,v=S.win==="l"||S.win==="r",px=S.win==="l"?-W/2:S.win==="r"?W/2:0,pz=S.win==="t"?-L/2:S.win==="b"?L/2:0;box(v?.1:ww,1.1,v?ww:.1,0x8fd0e8,px,1.4,pz,.7)}
+ box(dr[2]/100,.012,dr[3]/100,0x3e7b55,(dr[0]+dr[2]/2)/100-W/2,.01,(dr[1]+dr[3]/2)/100-L/2,.5);
+ S.items.forEach(it=>{const [iw,ih]=dim(it),c=BYID[it.id],h=HT[c[1]]/100,x=(it.x+iw/2)/100-W/2,z=(it.y+ih/2)/100-L/2,col=new THREE.Color(COL[c[1]]);
+  if(c[1]==="lamp"){const m=new THREE.Mesh(new THREE.CylinderGeometry(iw/200,iw/200,h,16),new THREE.MeshLambertMaterial({color:0xf0c75e}));m.position.set(x,h/2,z);g.add(m)}
+  else if(c[1]==="bed"){box(iw/100,.25,ih/100,0x8a6a47,x,.125,z);box(iw/100-.04,.2,ih/100-.04,0xfffcf4,x,.35,z);box(iw/100-.04,.06,(ih/100)*.6,0x3e7b55,x,.47,z+(ih/100)*.18)}
+  else if(c[1]==="chair"){box(iw/100,.08,ih/100,col,x,.45,z);box(iw/100,.45,.06,col,x,.7,z-ih/200+.03);box(.05,.45,.05,0x8a6a47,x,.22,z)}
+  else if(c[1]==="desk"||c[1]==="table"){box(iw/100,.05,ih/100,col,x,h,z);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.05,h,.05,0x8a6a47,x+a*(iw/200-.04),h/2,z+b*(ih/200-.04)))}
+  else if(c[1]==="rug")box(iw/100,.02,ih/100,col,x,.01,z);
+  else if(c[1]==="ac"){box(iw/100,.3,ih/100,0xffffff,x,2.1,z);box(iw/100-.06,.03,ih/100+.01,0xcfe0e6,x,1.95,z)}
+  else if(c[1]==="curtain")box(iw/100,2.3,.07,col,x,1.2,z,.9);
+  else if(c[1]==="fan"){const m=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,h,8),new THREE.MeshLambertMaterial({color:0x8a6a47}));m.position.set(x,h/2,z);g.add(m);const hd=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.06,20),new THREE.MeshLambertMaterial({color:0x9cc3cf}));hd.rotation.x=Math.PI/2;hd.position.set(x,h,z);g.add(hd)}
+  else if(c[1]==="plant"){const m=new THREE.Mesh(new THREE.CylinderGeometry(iw/260,iw/320,.3,16),new THREE.MeshLambertMaterial({color:0xc98b5e}));m.position.set(x,.15,z);g.add(m);const s=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.18,iw/230),16,12),new THREE.MeshLambertMaterial({color:0x4f9a68}));s.position.set(x,.3+h*.35,z);g.add(s)}
+  else if(c[1]==="sofa"){box(iw/100,.4,ih/100,col,x,.2,z);box(iw/100,.45,.18,col,x,.62,z-ih/200+.09)}
+  else if(c[1]==="tv"){box(iw/100,.45,ih/100,col,x,.225,z);box(iw/100*.7,.5,.05,0x25302b,x,.72,z)}
+  else box(iw/100,h,ih/100,col,x,h/2,z);
+  if(it.bad)box(iw/100+.04,.02,ih/100+.04,0xc0453a,x,.01,z,.6)});
+ render3()}
+function fit3(){if(!R3)return;const w=$("w3").clientWidth||600,h=Math.max(300,Math.min(520,w*.7));R3.r.setSize(w,h,false);$("cv3").style.height=h+"px";R3.cam.aspect=w/h;R3.cam.updateProjectionMatrix()}
+function setView(v){view=v;$("v2").setAttribute("aria-pressed",v==="2d");$("v3").setAttribute("aria-pressed",v==="3d");$("w2").style.display=v==="2d"?"block":"none";$("w3").style.display=v==="3d"?"block":"none";
+ if(v==="3d"){if(!init3()){$("h3").textContent=t("no3d");$("h3").className="warn";view="2d";$("w2").style.display="block";$("w3").style.display="block";$("cv3").style.display="none"}else{R3.d=Math.max(S.W,S.L)*1.5+2;fit3()}}
+ draw()}
+addEventListener("resize",()=>{if(cur==="lay"&&view==="3d"){fit3();render3()}});
+
+// Ngân sách
+const total=()=>S.items.reduce((s,i)=>s+BYID[i.id][5],0);
+const byType=()=>{const m={};S.items.forEach(i=>{const c=BYID[i.id];m[c[1]]=(m[c[1]]||0)+c[5]});return m};
+const cheaper=it=>{const c=BYID[it.id];return CAT.filter(x=>x[1]===c[1]&&x[5]<c[5]).sort((a,b)=>a[5]-b[5])[0]};
+function planB(budget){let cost=total();const swaps=[],its=S.items.map(i=>({...i}));
+ while(cost>budget){let best=null;its.forEach(i=>{const c=cheaper(i);if(c){const sv=BYID[i.id][5]-c[5];if(!best||sv>best.sv)best={i,c,sv}}});if(!best)break;swaps.push(`${nm(BYID[best.i.id])} → ${nm(best.c)} (${t("savWord",fmt(best.sv))})`);best.i.id=best.c[0];cost-=best.sv}
+ return {cost,swaps}}
+function budget(){readRoom();const tt=total(),rem=S.B-tt,pct=S.B?tt/S.B*100:0;
+ $("bStats").innerHTML=[[t("b_total"),fmt(S.B)],[t("b_cost"),fmt(tt)],[t("b_rem"),(rem<0?"-":"")+fmt(Math.abs(rem)),rem<0],[t("b_used"),pct.toFixed(0)+"%"]].map(a=>`<div class="stat"><b class="${a[2]?"warn":""}">${a[1]}</b>${a[0]}</div>`).join("");
+ const m=byType(),keys=Object.keys(m).sort((a,b)=>m[b]-m[a]),tc=getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+ pie&&pie.destroy();bar&&bar.destroy();
+ pie=new Chart($("pie"),{type:"pie",data:{labels:keys.map(tn),datasets:[{data:keys.map(k=>m[k]),backgroundColor:keys.map(k=>COL[k])}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:t("pie_t"),color:tc},legend:{labels:{color:tc}}}}});
+ bar=new Chart($("bar"),{type:"bar",data:{labels:[t("b_total"),t("b_cost"),t("b_opt")],datasets:[{data:[S.B,tt,planB(S.B).cost],backgroundColor:["#3e7b55","#d6a145","#8fc29a"]}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:t("bar_t"),color:tc}},scales:{x:{ticks:{color:tc}},y:{ticks:{color:tc}}}}});
+ const adv=[];if(!S.items.length)adv.push(t("noitems"));else{adv.push(rem<0?`<span class="warn">${t("overB",fmt(-rem))}</span>`:t("left",fmt(rem)));adv.push(t("top",tn(keys[0]),(m[keys[0]]/tt*100).toFixed(0)));
+  if(rem<0){const p=planB(S.B);adv.push(p.swaps.length?t("savePlan",p.swaps.join("; "),fmt(p.cost))+(p.cost>S.B?" "+t("still",fmt(p.cost-S.B)):""):t("noswap"))}}
+ $("bAdv").innerHTML=adv.map(a=>`<li>${a}</li>`).join("");$("sim").value=S.B;simRun();
+ $("bTable").innerHTML=`<tr><th>${t("t_item")}</th><th>${t("t_type")}</th><th>${t("t_price")}</th></tr>`+S.items.map(i=>`<tr><td>${nm(BYID[i.id])}</td><td>${tn(BYID[i.id][1])}</td><td>${fmt(BYID[i.id][5])}</td></tr>`).join("")}
+function simRun(){const b=+$("sim").value,tt=total();$("simV").textContent=fmt(b);if(!S.items.length){$("simOut").textContent=t("simNo");return}
+ if(tt<=b){$("simOut").innerHTML=`<span class="good">${t("simOk",fmt(b-tt))}</span>`;return}
+ const p=planB(b);$("simOut").innerHTML=t("simNeed",fmt(tt-b))+(p.swaps.length?t("simSwap",p.swaps.join("; "),fmt(p.cost))+(p.cost>b?" "+t("simStill",fmt(p.cost-b)):""):t("noswap"))}
+$("sim").addEventListener("input",simRun);
+
+// Dự án và dữ liệu người dùng (lưu trong trình duyệt)
+function save(){readRoom();const n=$("pName").value.trim()||t("p_def",mem.length+1);mem.push({n,t:new Date().toLocaleDateString(),cost:total(),S:JSON.parse(JSON.stringify(S))});const ok=store("minispace",mem);$("saveMsg").textContent=t(ok?"saveOk":"saveFail");$("saveMsg").className=ok?"good":"warn";$("pName").value="";lists();$("dState").textContent=t("saved")}
+function openP(i){S=JSON.parse(JSON.stringify(mem[i].S));S.H=S.H||260;S.dw=S.dw||90;S.ww=S.ww||120;S.win=S.win||"n";S.out=S.out||"l";nid=Math.max(1,...S.items.map(x=>x.uid+1));$("iL").value=S.L;$("iW").value=S.W;$("iB").value=S.B;$("stySel").value=S.style;$("doorSel").value=S.door;$("iH").value=S.H;$("iDW").value=S.dw;$("iWW").value=S.ww;$("winSel").value=S.win;$("outSel").value=S.out;$("needsBox").querySelectorAll("input").forEach(c=>c.checked=S.needs.includes(c.value));readRoom();go("lay")}
+function rm(i){mem.splice(i,1);store("minispace",mem);lists()}
+function saveProfile(){prof={name:$("pName2").value.trim(),city:$("pCity").value.trim(),budget:+$("pBud").value||0,style:$("pSty").value};store("ms_profile",prof);
+ if(prof.budget){$("iB").value=prof.budget}$("stySel").value=prof.style;readRoom();$("pMsg").textContent=t("pdone");lists()}
+function sampleData(){const mk=(n,L,W,B,st,items,needs)=>({n,t:new Date().toLocaleDateString(),cost:items.reduce((s,i)=>s+BYID[i.id][5],0),S:{L,W,B,style:st,door:"bl",needs,items:items.map((i,k)=>({uid:k+1,r:0,...i}))}});
+ mem.push(mk("Studio 18 m²",4.5,4,30000,"min",[{id:"g2",x:0,y:0},{id:"b1",x:280,y:0},{id:"c2",x:320,y:70},{id:"t3",x:300,y:400},{id:"d1",x:100,y:0}],["sleep","work"]));
+ mem.push(mk("Phòng trọ 15 m²",4,3.8,25000,"jap",[{id:"g4",x:0,y:0},{id:"b2",x:250,y:0},{id:"c3",x:270,y:60},{id:"t1",x:290,y:325},{id:"d2",x:260,y:10}],["sleep","study","store"]));
+ store("minispace",mem);lists()}
+function clearAll(){if(!confirm(t("confirmClr")))return;mem=[];prof={};try{localStorage.removeItem("minispace");localStorage.removeItem("ms_profile")}catch(e){}applyLang()}
+function lists(){$("dCount").textContent=mem.length;$("dItems").textContent=S.items.length;$("dState").textContent=t(mem.length?"saved":"draft");$("hello").textContent=t("hello",prof.name||t("guest"));
+ $("pList").innerHTML=mem.length?"<div class='wide'><table>"+mem.map((p,i)=>`<tr><td>${esc(p.n)}</td><td>${p.t}</td><td>${fmt(p.cost)}</td><td><button class="g" onclick="openP(${i})">${t("p_open")}</button> <button class="g" onclick="rm(${i})">${t("p_del")}</button></td></tr>`).join("")+"</table></div>":t("noProj");
+ $("recent").innerHTML=mem.length?mem.slice(-3).reverse().map(p=>`<div>${esc(p.n)} <span class="tag">${fmt(p.cost)}</span></div>`).join(""):t("noProj");
+ // Khai phá dữ liệu đơn giản: đếm tần suất phong cách và loại nội thất
+ if(!mem.length){$("trendBox").textContent=t("trendNone");return}
+ const sc={},tc={};let sum=0;mem.forEach(p=>{sc[p.S.style]=(sc[p.S.style]||0)+1;sum+=p.cost;p.S.items.forEach(i=>{const k=BYID[i.id][1];tc[k]=(tc[k]||0)+1})});
+ const top=o=>Object.keys(o).sort((a,b)=>o[b]-o[a])[0];$("trendBox").textContent=t("trendTxt",sn(top(sc)),tn(top(tc)),fmt(sum))}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+loadDemo(false);if(prof.budget){$("iB").value=prof.budget}if(prof.style)S.style=prof.style;
+applyLang();readRoom();
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==cur)go(h)});
+if(TABS.includes(location.hash.slice(1)))go(location.hash.slice(1));
+</script>
+</body>
+</html>
